@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: approval
+      POSTGRES_PASSWORD: approval
+      POSTGRES_DB: approval
+    ports:
+      - "54329:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U approval -d approval"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - approval-data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://approval:approval@db:5432/approval
+      BASE_CURRENCY: USD
+    ports:
+      - "8077:8077"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  approval-data:
